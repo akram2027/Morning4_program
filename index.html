@@ -1,1 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b68">
+  <title>برنامه صبحگاهی | دبیرستان زنده یاد موسی خانی</title>
+  <style>
+    :root { --glow:#ffcf70; --navy:#102b68; --ink:#172554; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:#172554;
+      font-family:Tahoma, Arial, sans-serif;
+      background:linear-gradient(180deg,#eaf5ff,#f7fbff 45%,#e6f3ff);
+    }
+    .wrap { width:min(100%,1000px); margin:auto; padding:14px; }
+    .poster {
+      width:100%; display:block; height:auto; border-radius:20px;
+      border:4px solid #e8b84b; box-shadow:0 10px 28px #17336a35;
+    }
+    .school-line {
+      margin:10px auto 16px; text-align:center; font-weight:800;
+      color:#123b82; font-size:clamp(15px,3vw,22px);
+    }
+    .stage {
+      --stage-glow:#ffcf70;
+      background:linear-gradient(145deg,#fff,#f8fbff);
+      border:2px solid var(--stage-glow);
+      border-radius:24px; padding:clamp(16px,4vw,30px);
+      box-shadow:0 0 0 5px #ffffffaa,0 12px 30px #18376a20,
+                 0 0 24px color-mix(in srgb,var(--stage-glow) 50%,transparent);
+      transition:border-color .25s,box-shadow .25s;
+    }
+    .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+    .pill { background:#e9f1ff; color:#173b7a; padding:8px 13px; border-radius:999px; font-size:14px; font-weight:bold; }
+    h1 { margin:18px 0 10px; text-align:center; font-size:clamp(25px,5vw,40px); color:#153b80; }
+    .description { text-align:center; line-height:2; font-size:clamp(15px,2.5vw,19px); margin:0 auto 18px; max-width:760px; }
+    .media {
+      margin:18px auto; padding:14px; border-radius:18px;
+      background:linear-gradient(135deg,#edf5ff,#fff);
+      border:1px dashed #9bb7e8; text-align:center;
+    }
+    video { display:block; width:100%; max-height:460px; margin:12px auto 0; border-radius:14px; background:#101827; }
+    .media-icon { font-size:42px; }
+    .media-text { margin:8px 0; color:#334b78; }
+    .quote { white-space:pre-wrap; line-height:2.2; background:#fff9e9; border-right:5px solid var(--stage-glow); border-radius:14px; padding:18px; font-size:17px; }
+    .controls { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px; }
+    button {
+      border:0; border-radius:999px; padding:12px 23px; min-width:112px;
+      background:linear-gradient(135deg,#174aa2,#09245e); color:white;
+      font: bold 16px Tahoma,Arial,sans-serif; cursor:pointer;
+      box-shadow:0 4px 0 #071a48,0 7px 15px #102b6840;
+    }
+    button:disabled { opacity:.4; cursor:not-allowed; }
+    .counter { font-weight:bold; color:#183b79; }
+    .progress { display:flex; justify-content:center; gap:8px; margin:18px 0 4px; }
+    .dot { width:10px; height:10px; border-radius:50%; background:#c5d2e8; }
+    .dot.active { width:26px; border-radius:20px; background:#1b4d9d; }
+    .hint { text-align:center; color:#526789; font-size:13px; line-height:1.9; margin:18px 0 6px; }
+    footer { text-align:center; color:#51678b; font-size:13px; padding:20px 8px 10px; }
+    @media (max-width:520px) {
+      .wrap { padding:8px; }
+      .poster { border-radius:12px; border-width:2px; }
+      .stage { border-radius:17px; }
+      button { min-width:96px; padding:11px 15px; font-size:14px; }
+      .quote { font-size:15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <img class="poster" src="winter-poster.png" alt="پوستر زمستانی برنامه صبحگاهی دبیرستان زنده یاد موسی خانی">
+    <div class="school-line">دبیرستان زنده یاد موسی خانی · معاونت پرورشی، خانم زنگنه</div>
 
+    <section class="stage" id="stage" aria-live="polite">
+      <div class="topline">
+        <span class="pill">برنامه صبحگاهی</span>
+        <span class="pill" id="number">۱</span>
+      </div>
+      <h1 id="title">کلیپ خوش‌آمدگویی</h1>
+      <p class="description" id="description"></p>
+
+      <div class="media" id="media">
+        <div class="media-icon" id="mediaIcon">🌅</div>
+        <p class="media-text" id="mediaText">برای پخش، دکمه پخش را بزنید.</p>
+        <p class="media-text" id="fileName"></p>
+        <div id="mediaInner"></div>
+      </div>
+      <div class="quote" id="quote" hidden></div>
+
+      <div class="controls">
+        <button id="prev" type="button">قبلی ◀</button>
+        <span class="counter" id="counter">بخش ۱ از ۵</span>
+        <button id="next" type="button">بعدی ▶</button>
+      </div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+    </section>
+
+    <p class="hint">برای نمایش و پخش ویدیوها، چهار فایل ویدیویی را با نام‌های دقیق زیر کنار فایل index.html در GitHub بارگذاری کنید: Video 0.mp4، video2.mp4، video3.mp4 و video4.mp4.</p>
+    <footer>یا ربّ العالمین · روز ایمنی در برابر زلزله</footer>
+  </main>
+
+  <script>
+    const sections = [
+      {title:"کلیپ خوش‌آمدگویی",desc:"با لبخند و انرژی، صبحی تازه را در کنار هم آغاز می‌کنیم.",icon:"🌅",file:"Video 0.mp4",color:"#ffcf70"},
+      {title:"تلاوت قرآن کریم",desc:"لحظاتی با آیات نورانی قرآن، برای آرامش دل و روشنایی اندیشه.",icon:"📖",file:"video2.mp4",color:"#61d7b2"},
+      {title:"سرود ملی",desc:"با احترام و همدلی، سرود ملی کشورمان را می‌شنویم.",icon:"🎼",file:"video3.mp4",color:"#f3a75c"},
+      {title:"ورزش صبحگاهی",desc:"با چند حرکت ساده و ایمن، بدنمان را برای یک روز پُرتلاش آماده می‌کنیم.",icon:"🏃",file:"video4.mp4",color:"#74c9ff"},
+      {title:"پیام تربیتی",desc:"پایانی کوتاه برای شروعی پربار؛",icon:"✨",color:"#d5a5ff",
+       quote:"ایمنی، نشانه‌ی خردمندی و مراقبت از یکدیگر است. امروز با یادگیری یک نکته‌ی ایمنی، تمرین مهربانی و مسئولیت‌پذیری، می‌توانیم فردایی امن‌تر بسازیم. هنگام زلزله آرامش خود را حفظ کنیم، از پنجره‌ها و وسایل خطرناک فاصله بگیریم و پناه‌گیری صحیح را تمرین کنیم. هرکدام از ما می‌توانیم نگهبان جان خود و دیگران باشیم."}
+    ];
+
+    let current = 0;
+    const $ = id => document.getElementById(id);
+
+    function render() {
+      const s = sections[current];
+      $("stage").style.setProperty("--stage-glow", s.color);
+      $("number").textContent = ["۱","۲","۳","۴","۵"][current];
+      $("title").textContent = s.title;
+      $("description").textContent = s.desc;
+      $("mediaIcon").textContent = s.icon;
+      $("quote").hidden = !s.quote;
+      $("quote").textContent = s.quote || "";
+      $("media").hidden = !!s.quote;
+
+      const oldVideo = $("media").querySelector("video");
+      if (oldVideo) { oldVideo.pause(); oldVideo.remove(); }
+
+      if (s.file) {
+        $("mediaText").textContent = "برای پخش، دکمه پخش را بزنید.";
+        $("fileName").textContent = "فایل: " + s.file;
+        const video = document.createElement("video");
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.src = encodeURI(s.file);
+        video.onerror = () => {
+          $("mediaText").textContent = "فایل پیدا نشد؛ نام و محل فایل را بررسی کنید.";
+        };
+        $("media").appendChild(video);
+      }
+
+      $("prev").disabled = current === 0;
+      $("next").disabled = current === sections.length - 1;
+      $("counter").textContent = `بخش ${current + 1} از ${sections.length}`;
+      $("progress").innerHTML = sections.map((_, i) =>
+        `<span class="dot ${i === current ? "active" : ""}"></span>`
+      ).join("");
+    }
+
+    $("prev").addEventListener("click", () => {
+      if (current > 0) { current--; render(); }
+    });
+    $("next").addEventListener("click", () => {
+      if (current < sections.length - 1) { current++; render(); }
+    });
+    render();
+  </script>
+</body>
+</html>
